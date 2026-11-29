@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billet EventPass — {{NOM_EVENEMENT}}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap');
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #E8F0FF 0%, #F4F7FF 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .billet-conteneur {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .billet {
+            background: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 51, 153, 0.18);
+        }
+
+        /* Bande bleue supérieure */
+        .billet-bande {
+            background: linear-gradient(135deg, #003399, #0066FF, #4DA3FF);
+            padding: 1.8rem 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .billet-bande::before {
+            content: '';
+            position: absolute;
+            top: -40px; right: -40px;
+            width: 140px; height: 140px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 50%;
+        }
+
+        .billet-bande::after {
+            content: '';
+            position: absolute;
+            bottom: -30px; left: 30px;
+            width: 90px; height: 90px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .billet-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 0.8rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .billet-logo-event { color: #ffffff; }
+        .billet-logo-pass  { color: #FFD700; }
+
+        .billet-nom-evt {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            position: relative;
+            z-index: 1;
+        }
+
+/* Zone image personnalisée */
+.billet-image-zone {
+    width: 100%;
+    max-height: 180px;
+    overflow: hidden;
+}
+
+        .billet-image-zone img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        /* Corps */
+        .billet-corps {
+            padding: 1.5rem 2rem;
+        }
+
+        .billet-info-liste {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .billet-info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .billet-info-icone {
+            width: 38px;
+            height: 38px;
+            background: #E8F0FF;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .billet-info-label {
+            font-size: 0.7rem;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            display: block;
+            margin-bottom: 1px;
+        }
+
+        .billet-info-valeur {
+            font-weight: 600;
+            color: #1A1A2E;
+            font-size: 0.95rem;
+        }
+
+        /* Ligne de découpe */
+        .billet-decoupe {
+            display: flex;
+            align-items: center;
+            margin: 0 -1px;
+        }
+
+        .billet-demi-cercle-gauche,
+        .billet-demi-cercle-droite {
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, #E8F0FF, #F4F7FF);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .billet-pointilles {
+            flex: 1;
+            border-top: 2px dashed #D1DAE8;
+            margin: 0 4px;
+        }
+
+        /* Zone QR code */
+        .billet-qr-zone {
+            padding: 1.5rem 2rem;
+            text-align: center;
+            background: #FAFBFF;
+        }
+
+        .billet-qr-image {
+            width: 164px;
+            height: 164px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #E8F0FF;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            box-shadow: 0 4px 16px rgba(0,102,255,0.10);
+        }
+
+        .billet-qr-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .billet-id-code {
+            margin-top: 0.75rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.72rem;
+            color: #9CA3AF;
+            letter-spacing: 0.06em;
+            word-break: break-all;
+        }
+
+        /* Pied du billet */
+        .billet-pied {
+            background: linear-gradient(135deg, #003399, #0044CC);
+            padding: 1.1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .billet-statut {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #DCFCE7;
+            color: #166534;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+        }
+
+        .billet-statut-icone { font-size: 1rem; }
+
+        .billet-numero {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.82rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Note bas de page */
+        .billet-note {
+            text-align: center;
+            padding: 1rem 1.5rem;
+            font-size: 0.75rem;
+            color: #9CA3AF;
+            line-height: 1.6;
+        }
+
+        .billet-note a {
+            color: #0066FF;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .billet-image-zone {
+    width: 100%;
+    max-height: 180px;
+    overflow: hidden;
+}
+
+/* Cache la zone image si src est vide */
+.billet-image-zone img[src=""] {
+    display: none;
+}
+
+.billet-image-zone:has(img[src=""]) {
+    display: none;
+}
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            body { padding: 0.75rem; }
+            .billet-bande  { padding: 1.3rem 1.2rem; }
+            .billet-corps  { padding: 1.2rem; }
+            .billet-qr-zone{ padding: 1.2rem; }
+            .billet-pied   { padding: 1rem 1.2rem; }
+        }
+
+        /* Print */
+        @media print {
+            body { background: white; padding: 0; }
+            .billet { box-shadow: none; border: 1px solid #e0e0e0; }
+            .billet-note { display: none; }
+        }
+
+                /* QR Code canvas */
+        #qrCanvas {
+            width:  148px !important;
+            height: 148px !important;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<!-- Librairie QR code locale via CDN (fonctionne une fois chargée) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var qrData = '{{QR_CODE}}';
+
+    if (typeof QRCode !== 'undefined' && qrData !== '') {
+        var conteneur = document.getElementById('qrCanvas');
+        conteneur.innerHTML = ''; // Vider avant de générer
+
+        new QRCode(conteneur, {
+            text:         qrData,
+            width:        148,
+            height:       148,
+            colorDark:    '#003399',
+            colorLight:   '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    }
+});
+</script>
+
+<body>
+
+<div class="billet-conteneur">
+    <div class="billet">
+
+        <!-- Bande bleue supérieure -->
+        <div class="billet-bande">
+            <div class="billet-logo">
+                <span class="billet-logo-event">Event</span><span class="billet-logo-pass">Pass</span>
+            </div>
+            <div class="billet-nom-evt">{{NOM_EVENEMENT}}</div>
+        </div>
+
+        <!-- Image personnalisée (visible seulement si une image a été uploadée) -->
+<div class="billet-image-zone" id="zoneImage">
+    <img src="{{IMAGE_EVENEMENT}}" alt="{{NOM_EVENEMENT}}">
+</div>
+
+        <!-- Informations de l'événement -->
+        <div class="billet-corps">
+            <ul class="billet-info-liste">
+                <li class="billet-info-item">
+                    <div class="billet-info-icone">&#128197;</div>
+                    <div>
+                        <span class="billet-info-label">Date</span>
+                        <span class="billet-info-valeur">{{DATE}}</span>
+                    </div>
+                </li>
+                <li class="billet-info-item">
+                    <div class="billet-info-icone">&#128336;</div>
+                    <div>
+                        <span class="billet-info-label">Heure</span>
+                        <span class="billet-info-valeur">{{HEURE}}</span>
+                    </div>
+                </li>
+                <li class="billet-info-item">
+                    <div class="billet-info-icone">&#128205;</div>
+                    <div>
+                        <span class="billet-info-label">Lieu</span>
+                        <span class="billet-info-valeur">{{LIEU}}</span>
+                    </div>
+                </li>
+                <li class="billet-info-item">
+                    <div class="billet-info-icone">&#127881;</div>
+                    <div>
+                        <span class="billet-info-label">Invité par</span>
+                        <span class="billet-info-valeur">{{NOM_CREATEUR}}</span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Ligne de découpe -->
+        <div class="billet-decoupe">
+            <div class="billet-demi-cercle-gauche"></div>
+            <div class="billet-pointilles"></div>
+            <div class="billet-demi-cercle-droite"></div>
+        </div>
+
+<!-- QR Code -->
+<div class="billet-qr-zone">
+    <div class="billet-qr-image">
+    <div id="qrCanvas"></div>
+</div>
+    <div class="billet-id-code">
+        Billet N° {{ID_BILLET}} &nbsp;|&nbsp; {{QR_CODE}}
+    </div>
+</div>
+
+        <!-- Pied du billet -->
+        <div class="billet-pied">
+            <span class="billet-statut">
+                <span class="billet-statut-icone">&#10003;</span>
+                Billet valide
+            </span>
+            <span class="billet-numero">#{{ID_BILLET}}</span>
+        </div>
+
+    </div>
+
+    <!-- Note bas de page -->
+    <div class="billet-note">
+        Ce billet est unique et ne peut être utilisé qu'une seule fois.<br>
+        Présentez ce QR code à l'entrée de l'événement.<br>
+        Généré par <a href="#">EventPass</a>
+    </div>
+</div>
+
+</body>
+</html>
