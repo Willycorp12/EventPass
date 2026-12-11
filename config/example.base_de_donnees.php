@@ -9,13 +9,13 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 error_reporting(E_ALL);
 
-define('DB_HOTE',        'localhost');
-define('DB_NOM',         'eventpass');
-define('DB_UTILISATEUR', 'root');
-define('DB_MOT_PASSE',   '');
-define('DB_CHARSET',     'utf8mb4');
+define('DB_HOTE',        'localhost');                        //Change this line
+define('DB_NOM',         'eventpass');                        //Change this line
+define('DB_UTILISATEUR', 'root');                             //Change this line
+define('DB_MOT_PASSE',   '');                                 //Change this line
+define('DB_CHARSET',     'utf8mb4');                          //Change this line
 
-define('URL_BASE',       'http://localhost/EVPASS');
+define('URL_BASE',       'http://localhost/EVPASS');            //Change this line
 define('CHEMIN_RACINE',  dirname(__DIR__));
 
 define('PRIX_BILLET',    1500);
