@@ -22,8 +22,8 @@ jobs:
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ftpupload.net
-          username: ${{ secrets.if0_43586654 }}
-          password: ${{ secrets.WjBu7Fx5Kj32 }}
+          username: ${{ secrets.EVENTPASS_USERNAME }}
+          password: ${{ secrets.EVENTPASS_PASSWORD }}
           server-dir: /htdocs/
           exclude: |
             **/.git*
