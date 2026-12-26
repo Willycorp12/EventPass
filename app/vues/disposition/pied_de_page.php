@@ -48,7 +48,7 @@
                 <div class="col-lg-3 col-md-6">
                     <h6 class="ep-footer-titre"><?= t('footer_fonctionnalites') ?></h6>
                     <ul class="ep-footer-liste">
-                        <li><a href="<?= URL_BASE ?>/paiement/formulaire"><i class="fa-solid fa-chevron-right"></i> <?= t('creer_evenement') ?></a></li>
+                        <li><a href="<?= URL_BASE ?>/evenement/creer"><i class="fa-solid fa-chevron-right"></i> <?= t('creer_evenement') ?></a></li>
                         <li><a href="<?= URL_BASE ?>/billet/scanner"><i class="fa-solid fa-chevron-right"></i> <?= t('footer_scanner_qr') ?></a></li>
                         <li><a href="<?= URL_BASE ?>/support/index"><i class="fa-solid fa-chevron-right"></i> <?= t('service_client') ?></a></li>
                         <li><a href="<?= URL_BASE ?>/legal/politique"><i class="fa-solid fa-chevron-right"></i> <?= t('politique') ?></a></li>
@@ -66,7 +66,7 @@
                     </ul>
                     <div class="ep-footer-prix mt-3">
                         <i class="fa-solid fa-ticket"></i>
-                        <span><?= t('footer_billet_prix') ?> <strong><?= number_format(PRIX_BILLET, 0, ',', ' ') ?> FCFA</strong></span>
+                        <span>Billets QR uniques générés après chaque réservation</span>
                     </div>
                 </div>
 

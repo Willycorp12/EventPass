@@ -254,14 +254,11 @@ class ControleurBillet
             }
 
             $modeleBillet->mettreAJourStatut($billet['id_billet'], 'en_cours');
-            $modeleEvenement = new Evenement();
-            $billetsRestants = $modeleEvenement->decrementerBillets($idEvenement);
 
             echo json_encode([
                 'statut'           => 'valide',
                 'message'          => 'Billet valide ! Accès autorisé.',
                 'couleur'          => 'success',
-                'billets_restants' => $billetsRestants,
                 'nom_invite'       => $billet['nom_invite'] ?? '',
             ]);
         } catch (Exception $e) {
@@ -299,7 +296,7 @@ class ControleurBillet
     // -------------------------------------------------------
     // Générer le fichier HTML standalone du billet
     // -------------------------------------------------------
-    private function genererFichierHTMLBillet(array $billet, array $evenement): void
+    public function genererFichierHTMLBillet(array $billet, array $evenement): void
     {
         $dossier = CHEMIN_RACINE . DIRECTORY_SEPARATOR . 'billets' . DIRECTORY_SEPARATOR;
         if (!is_dir($dossier)) {
@@ -313,7 +310,10 @@ class ControleurBillet
         $police      = $evenement['police'] ?? 'Syne';
         $emoji       = $styleInfo['emoji'];
 
-        $nomCreateur = $_SESSION['nom_organisateur'] ?? $_SESSION['utilisateur']['nom'] ?? 'Organisateur';
+        $nomCreateur = $_SESSION['nom_organisateur']
+            ?? $_SESSION['utilisateur']['nom']
+            ?? $evenement['nom_createur']
+            ?? 'Organisateur';
         $nomInvite   = $billet['nom_invite'] ?? '';
         $estDistribue = !empty($billet['distribue']);
         $idBilletPad = str_pad($billet['id_billet'], 4, '0', STR_PAD_LEFT);

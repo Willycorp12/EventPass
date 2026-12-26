@@ -64,7 +64,7 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
                             <div>
                                 <strong><?= htmlspecialchars($_SESSION['utilisateur']['nom']) ?></strong>
                                 <small style="display:block;color:var(--ep-gris)">
-                                    @<?= htmlspecialchars($_SESSION['utilisateur']['nom_utilisateur']) ?>
+                                    <?= htmlspecialchars($_SESSION['utilisateur']['nom_utilisateur'] ?: $_SESSION['utilisateur']['nom']) ?>
                                 </small>
                             </div>
                         </div>

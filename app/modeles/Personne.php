@@ -21,18 +21,23 @@ class Personne
     {
         $requete = $this->bd->prepare("
             INSERT INTO personne
-                (nom, email, nom_utilisateur, mot_de_passe, telephone, role, cgu_acceptee)
+                (nom, prenom, email, nom_utilisateur, mot_de_passe, telephone,
+                 role, cgu_acceptee, tranche_age, email_verifie)
             VALUES
-                (:nom, :email, :nom_utilisateur, :mot_de_passe, :telephone, :role, :cgu_acceptee)
+                (:nom, :prenom, :email, :nom_utilisateur, :mot_de_passe, :telephone,
+                 :role, :cgu_acceptee, :tranche_age, :email_verifie)
         ");
         $resultat = $requete->execute([
             ':nom'             => $donnees['nom'],
-            ':email'           => $donnees['email'],
-            ':nom_utilisateur' => $donnees['nom_utilisateur'],
+            ':prenom'          => $donnees['prenom'] ?? null,
+            ':email'           => $donnees['email'] ?? null,
+            ':nom_utilisateur' => $donnees['nom_utilisateur'] ?? null,
             ':mot_de_passe'    => $donnees['mot_de_passe'],
             ':telephone'       => $donnees['telephone'] ?? null,
             ':role'            => $donnees['role'] ?? 'visiteur',
             ':cgu_acceptee'    => $donnees['cgu_acceptee'] ?? 0,
+            ':tranche_age'     => $donnees['tranche_age'] ?? null,
+            ':email_verifie'   => $donnees['email_verifie'] ?? 0,
         ]);
         return $resultat ? (int)$this->bd->lastInsertId() : false;
     }
@@ -41,8 +46,9 @@ class Personne
     public function obtenirTous(): array
     {
         return $this->bd->query("
-            SELECT id_personne, nom, email, nom_utilisateur,
-                   telephone, role, cgu_acceptee, date_inscription
+            SELECT id_personne, nom, prenom, email, nom_utilisateur,
+                   telephone, role, cgu_acceptee, tranche_age, email_verifie,
+                   date_inscription
             FROM personne
             ORDER BY date_inscription DESC
         ")->fetchAll();
@@ -52,8 +58,9 @@ class Personne
     public function obtenirParId(int $id): array|false
     {
         $requete = $this->bd->prepare("
-            SELECT id_personne, nom, email, nom_utilisateur,
-                   telephone, role, cgu_acceptee, date_inscription
+            SELECT id_personne, nom, prenom, email, nom_utilisateur,
+                   telephone, role, cgu_acceptee, tranche_age, email_verifie,
+                   date_inscription
             FROM personne
             WHERE id_personne = :id
         ");
@@ -71,6 +78,15 @@ class Personne
         return $requete->fetch();
     }
 
+    public function trouverParTelephone(string $telephone): array|false
+    {
+        $requete = $this->bd->prepare("
+            SELECT * FROM personne WHERE telephone = :telephone LIMIT 1
+        ");
+        $requete->execute([':telephone' => $telephone]);
+        return $requete->fetch();
+    }
+
     // Vérifier si un email existe déjà
     public function emailExiste(string $email): bool
     {
@@ -78,6 +94,15 @@ class Personne
             SELECT COUNT(*) FROM personne WHERE email = :email
         ");
         $requete->execute([':email' => $email]);
+        return (int)$requete->fetchColumn() > 0;
+    }
+
+    public function telephoneExiste(string $telephone): bool
+    {
+        $requete = $this->bd->prepare("
+            SELECT COUNT(*) FROM personne WHERE telephone = :telephone
+        ");
+        $requete->execute([':telephone' => $telephone]);
         return (int)$requete->fetchColumn() > 0;
     }
 
@@ -97,18 +122,22 @@ class Personne
         $requete = $this->bd->prepare("
             UPDATE personne
             SET nom             = :nom,
+                prenom          = :prenom,
                 email           = :email,
                 nom_utilisateur = :nom_utilisateur,
                 telephone       = :telephone,
-                role            = :role
+                role            = :role,
+                tranche_age     = :tranche_age
             WHERE id_personne = :id
         ");
         return $requete->execute([
             ':nom'             => $donnees['nom'],
-            ':email'           => $donnees['email'],
-            ':nom_utilisateur' => $donnees['nom_utilisateur'],
+            ':prenom'          => $donnees['prenom'] ?? null,
+            ':email'           => $donnees['email'] ?? null,
+            ':nom_utilisateur' => $donnees['nom_utilisateur'] ?? null,
             ':telephone'       => $donnees['telephone'] ?? null,
             ':role'            => $donnees['role'],
+            ':tranche_age'     => $donnees['tranche_age'] ?? null,
             ':id'              => $id,
         ]);
     }
@@ -135,10 +164,13 @@ class Personne
     public function rechercher(string $terme): array
     {
         $requete = $this->bd->prepare("
-            SELECT id_personne, nom, email, nom_utilisateur, telephone, role, date_inscription
+            SELECT id_personne, nom, prenom, email, nom_utilisateur, telephone,
+                   role, tranche_age, email_verifie, date_inscription
             FROM personne
             WHERE nom             LIKE :terme
+               OR prenom          LIKE :terme
                OR email           LIKE :terme
+               OR telephone       LIKE :terme
                OR nom_utilisateur LIKE :terme
             ORDER BY date_inscription DESC
         ");
@@ -164,9 +196,36 @@ class Personne
     public function obtenirAgents(): array
     {
         return $this->bd->query("
-            SELECT id_personne, nom, email, nom_utilisateur, telephone
+            SELECT id_personne, nom, prenom, email, nom_utilisateur, telephone
             FROM personne WHERE role = 'agent_securite'
             ORDER BY nom ASC
         ")->fetchAll();
+    }
+
+    public function creerDepuisInscription(array $donnees): int|false
+    {
+        try {
+            $this->bd->beginTransaction();
+            $idPersonne = $this->creer($donnees);
+
+            if (!$idPersonne) {
+                $this->bd->rollBack();
+                return false;
+            }
+
+            $requete = $this->bd->prepare("
+                DELETE FROM inscription_en_attente
+                WHERE id_inscription = :id_inscription
+            ");
+            $requete->execute([':id_inscription' => $donnees['id_inscription']]);
+            $this->bd->commit();
+            return $idPersonne;
+        } catch (PDOException $e) {
+            if ($this->bd->inTransaction()) {
+                $this->bd->rollBack();
+            }
+            error_log('Erreur création compte depuis inscription : ' . $e->getMessage());
+            return false;
+        }
     }
 }

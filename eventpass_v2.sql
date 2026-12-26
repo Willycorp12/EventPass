@@ -19,16 +19,35 @@ USE `eventpass`;
 CREATE TABLE IF NOT EXISTS `personne` (
   `id_personne`      INT UNSIGNED     NOT NULL AUTO_INCREMENT,
   `nom`              VARCHAR(120)     NOT NULL,
-  `email`            VARCHAR(180)     NOT NULL UNIQUE,
-  `nom_utilisateur`  VARCHAR(80)      NOT NULL UNIQUE,
+  `prenom`           VARCHAR(120)     DEFAULT NULL,
+  `email`            VARCHAR(180)     DEFAULT NULL UNIQUE,
+  `nom_utilisateur`  VARCHAR(80)      DEFAULT NULL UNIQUE,
   `mot_de_passe`     VARCHAR(255)     NOT NULL,
   `telephone`        VARCHAR(30)      DEFAULT NULL,
   `role`             ENUM('visiteur','createur','agent_securite','admin') NOT NULL DEFAULT 'visiteur',
   `cgu_acceptee`     TINYINT(1)       NOT NULL DEFAULT 0,
+  `tranche_age`      VARCHAR(20)      DEFAULT NULL,
+  `email_verifie`    TINYINT(1)       NOT NULL DEFAULT 0,
   `date_inscription` DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id_personne`),
   KEY `idx_email` (`email`),
+  KEY `idx_telephone` (`telephone`),
   KEY `idx_role`  (`role`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABLE : inscription_en_attente
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `inscription_en_attente` (
+  `id_inscription`   INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  `email`            VARCHAR(180)  DEFAULT NULL UNIQUE,
+  `telephone`        VARCHAR(30)   DEFAULT NULL UNIQUE,
+  `mot_de_passe`     VARCHAR(255)  NOT NULL,
+  `token_validation` VARCHAR(64)   DEFAULT NULL UNIQUE,
+  `expiration_token` DATETIME      DEFAULT NULL,
+  `email_verifie`    TINYINT(1)    NOT NULL DEFAULT 0,
+  `date_creation`    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_inscription`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
@@ -56,6 +75,7 @@ CREATE TABLE IF NOT EXISTS `evenement` (
   `heure`          TIME             NOT NULL,
   `prix_billet`    INT UNSIGNED     NOT NULL DEFAULT 1000,
   `nombre_billets` INT UNSIGNED     NOT NULL DEFAULT 0,
+  `billets_vendus` INT UNSIGNED     NOT NULL DEFAULT 0,
   `image`          VARCHAR(300)     DEFAULT NULL,
   `template`       VARCHAR(50)      NOT NULL DEFAULT 'standard',
   `couleur_fond`   VARCHAR(20)      NOT NULL DEFAULT '#0066FF',
@@ -77,6 +97,7 @@ CREATE TABLE IF NOT EXISTS `evenement` (
 CREATE TABLE IF NOT EXISTS `billet` (
   `id_billet`       INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   `id_evenement`    INT UNSIGNED  NOT NULL,
+  `id_reservation`  INT UNSIGNED  DEFAULT NULL,
   `qr_code`         VARCHAR(64)   NOT NULL UNIQUE,
   `statut`          ENUM('valide','en_cours','utilise') NOT NULL DEFAULT 'valide',
   `distribue`       TINYINT(1)    NOT NULL DEFAULT 0,
@@ -86,6 +107,7 @@ CREATE TABLE IF NOT EXISTS `billet` (
   `date_scan`       DATETIME      DEFAULT NULL,
   PRIMARY KEY (`id_billet`),
   KEY `idx_evenement` (`id_evenement`),
+  KEY `idx_reservation` (`id_reservation`),
   KEY `idx_qr_code`   (`qr_code`),
   KEY `idx_statut`    (`statut`),
   CONSTRAINT `fk_billet_evenement`
@@ -111,6 +133,38 @@ CREATE TABLE IF NOT EXISTS `paiement` (
     FOREIGN KEY (`id_createur`) REFERENCES `createur_evenement` (`id_createur`)
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABLE : reservation
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `reservation` (
+  `id_reservation`  INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  `reference`       VARCHAR(40)   NOT NULL UNIQUE,
+  `id_evenement`    INT UNSIGNED  NOT NULL,
+  `id_paiement`     INT UNSIGNED  NOT NULL UNIQUE,
+  `nom_client`      VARCHAR(150)  NOT NULL,
+  `email_client`    VARCHAR(180)  NOT NULL,
+  `telephone_client`VARCHAR(30)   NOT NULL,
+  `quantite`        INT UNSIGNED  NOT NULL,
+  `prix_unitaire`   INT UNSIGNED  NOT NULL,
+  `montant_total`   INT UNSIGNED  NOT NULL,
+  `statut`          ENUM('en_attente','confirme','annule','rembourse') NOT NULL DEFAULT 'en_attente',
+  `date_reservation`DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_reservation`),
+  KEY `idx_evenement_reservation` (`id_evenement`),
+  KEY `idx_statut_reservation` (`statut`),
+  CONSTRAINT `fk_reservation_evenement`
+    FOREIGN KEY (`id_evenement`) REFERENCES `evenement` (`id_evenement`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_reservation_paiement`
+    FOREIGN KEY (`id_paiement`) REFERENCES `paiement` (`id_paiement`)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE `billet`
+  ADD CONSTRAINT `fk_billet_reservation`
+    FOREIGN KEY (`id_reservation`) REFERENCES `reservation` (`id_reservation`)
+    ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- ============================================================
 -- TABLE : facture
@@ -200,14 +254,18 @@ CREATE TABLE IF NOT EXISTS `agent_evenement` (
 -- Mot de passe : Admin@1234
 -- ============================================================
 INSERT IGNORE INTO `personne`
-  (`nom`, `email`, `nom_utilisateur`, `mot_de_passe`, `telephone`, `role`, `cgu_acceptee`)
+  (`nom`, `prenom`, `email`, `nom_utilisateur`, `mot_de_passe`, `telephone`,
+   `role`, `cgu_acceptee`, `tranche_age`, `email_verifie`)
 VALUES
   (
     'Administrateur EventPass',
+    NULL,
     'admin@gmail.com',
     'admin',
     '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
     '+237 659 38 36 24',
     'admin',
+    1,
+    NULL,
     1
   );

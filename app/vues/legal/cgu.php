@@ -33,7 +33,7 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
                         <h2>3. Inscription et compte</h2>
                         <p>Pour utiliser EventPass, vous devez :</p>
                         <ul>
-                            <li>Avoir une adresse email Gmail valide (@gmail.com)</li>
+                            <li>Fournir une adresse email valide ou un numéro de téléphone</li>
                             <li>Fournir des informations exactes et complètes</li>
                             <li>Maintenir la confidentialité de votre mot de passe</li>
                             <li>Être responsable de toutes les activités effectuées depuis votre compte</li>

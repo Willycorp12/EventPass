@@ -40,6 +40,40 @@ class Billet
                     'email_invite' => '',
                 ];
             }
+
+        }
+        return $billets;
+    }
+
+    public function genererPourReservation(
+        int $idReservation,
+        int $nombre,
+        array $evenement,
+        string $nomInvite,
+        string $emailInvite
+    ): array {
+        $billets = [];
+        for ($i = 0; $i < $nombre; $i++) {
+            $qrCode = $this->genererQRCode((int)$evenement['id_evenement'], $i);
+            $idBillet = $this->creer([
+                'id_evenement'  => $evenement['id_evenement'],
+                'id_reservation' => $idReservation,
+                'qr_code'       => $qrCode,
+                'statut'        => 'valide',
+                'nom_invite'    => $nomInvite,
+                'email_invite'  => $emailInvite,
+            ]);
+            if ($idBillet) {
+                $billets[] = [
+                    'id_billet'     => $idBillet,
+                    'id_evenement'  => $evenement['id_evenement'],
+                    'id_reservation' => $idReservation,
+                    'qr_code'       => $qrCode,
+                    'statut'        => 'valide',
+                    'nom_invite'    => $nomInvite,
+                    'email_invite'  => $emailInvite,
+                ];
+            }
         }
         return $billets;
     }
@@ -48,11 +82,14 @@ class Billet
     public function creer(array $donnees): int|false
     {
         $requete = $this->bd->prepare("
-            INSERT INTO billet (id_evenement, qr_code, statut, nom_invite, email_invite)
-            VALUES (:id_evenement, :qr_code, :statut, :nom_invite, :email_invite)
+            INSERT INTO billet
+                (id_evenement, id_reservation, qr_code, statut, nom_invite, email_invite)
+            VALUES
+                (:id_evenement, :id_reservation, :qr_code, :statut, :nom_invite, :email_invite)
         ");
         $resultat = $requete->execute([
             ':id_evenement' => $donnees['id_evenement'],
+            ':id_reservation' => $donnees['id_reservation'] ?? null,
             ':qr_code'      => $donnees['qr_code'],
             ':statut'       => $donnees['statut'] ?? 'valide',
             ':nom_invite'   => $donnees['nom_invite'] ?? null,
@@ -99,6 +136,17 @@ class Billet
             ORDER BY id_billet ASC
         ");
         $requete->execute([':id_evenement' => $idEvenement]);
+        return $requete->fetchAll();
+    }
+
+    public function obtenirParReservation(int $idReservation): array
+    {
+        $requete = $this->bd->prepare("
+            SELECT * FROM billet
+            WHERE id_reservation = :id_reservation
+            ORDER BY id_billet ASC
+        ");
+        $requete->execute([':id_reservation' => $idReservation]);
         return $requete->fetchAll();
     }
 

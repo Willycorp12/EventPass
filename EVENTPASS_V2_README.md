@@ -1,5 +1,24 @@
 # EventPass v2 — Guide de mise à jour
 
+## Workflow v3 — Réservations, inscription et administration
+
+- Les organisateurs créent leurs événements sans paiement préalable.
+- Chaque événement définit sa capacité et son prix, gratuit ou payant.
+- Les visiteurs réservent depuis la page publique; la capacité est décrémentée de façon atomique.
+- Un QR code unique est généré pour chaque billet vendu.
+- L'inscription ne demande plus de nom d'utilisateur ni de nom complet au premier écran.
+- Choix entre email ou téléphone, puis mot de passe et confirmation.
+- Les inscriptions email utilisent un lien de validation avec expiration.
+- La dernière étape demande prénom, nom et tranche d'âge.
+- Le tableau d'administration affiche utilisateurs, événements, réservations, ventes et support.
+
+Exécutez les migrations :
+
+```bash
+mysql -u root -p eventpass < migrations/20261226_workflow_ventes.sql
+mysql -u root -p eventpass < migrations/20261226_workflow_inscription.sql
+```
+
 ## 🚀 Nouvelles fonctionnalités v2
 
 ### 1. Concepteur de billets avec templates

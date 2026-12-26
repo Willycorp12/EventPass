@@ -27,7 +27,7 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
                 <p class="ep-page-desc">Voici un aperçu de votre activité.</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
-                <a href="<?= URL_BASE ?>/paiement/formulaire" class="btn ep-btn-principal">
+                <a href="<?= URL_BASE ?>/evenement/creer" class="btn ep-btn-principal">
                     <i class="fa-solid fa-plus"></i> <?= t('creer_evenement') ?>
                 </a>
                 <a href="<?= URL_BASE ?>/billet/scanner" class="btn ep-btn-outline">
@@ -87,7 +87,7 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
                         <div class="ep-vide text-center py-4">
                             <i class="fa-solid fa-calendar-xmark fa-2x mb-2" style="color:var(--ep-bleu-pale)"></i>
                             <p style="color:var(--ep-gris)"><?= t('aucun_evenement') ?></p>
-                            <a href="<?= URL_BASE ?>/paiement/formulaire" class="btn ep-btn-principal btn-sm mt-2">
+                            <a href="<?= URL_BASE ?>/evenement/creer" class="btn ep-btn-principal btn-sm mt-2">
                                 <i class="fa-solid fa-plus"></i> <?= t('creer_evenement') ?>
                             </a>
                         </div>

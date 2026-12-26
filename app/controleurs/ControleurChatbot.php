@@ -31,14 +31,14 @@ class ControleurChatbot
         // Contexte système mis à jour
         $contexte = "Tu es l'assistant virtuel d'EventPass, une plateforme camerounaise de gestion de billets d'invitation. "
             . "Informations importantes sur EventPass :\n"
-            . "- Prix du billet : 1 500 FCFA par billet\n"
+            . "- Chaque organisateur définit le prix de ses billets\n"
             . "- Modes de paiement : Orange Money et Mobile Money (MTN)\n"
             . "- Les billets ont un QR code unique et sécurisé\n"
             . "- Un billet ne peut être scanné qu'une seule fois\n"
             . "- Les billets distribués sont marqués 'Déjà distribué' et ne peuvent plus être renvoyés\n"
             . "- Le scanner fonctionne hors ligne grâce à jsQR local\n"
             . "- Les analytics montrent le taux de présence en temps réel\n"
-            . "- Seules les adresses Gmail (@gmail.com) sont acceptées pour l'inscription\n"
+            . "- L'inscription accepte un email ou un téléphone, sans nom d'utilisateur\n"
             . "- L'organisateur doit accepter les CGU à l'inscription\n"
             . "- Les messages au service client sont visibles uniquement par l'utilisateur et l'admin\n"
             . "- L'application est disponible en français et en anglais\n"
@@ -161,12 +161,12 @@ class ControleurChatbot
             // Inscription / compte
             [
                 'mots' => ['inscription', 'inscrire', 'compte', 'créer compte', 'gmail', 'email'],
-                'rep'  => "Pour créer un compte EventPass :\n1. Cliquez sur **S'inscrire**\n2. Remplissez vos informations\n3. ⚠️ Seules les adresses **@gmail.com** sont acceptées\n4. Acceptez les CGU et la politique de confidentialité\n5. Votre compte est créé !"
+                'rep'  => "Pour créer un compte EventPass :\n1. Cliquez sur **S'inscrire**\n2. Choisissez email ou téléphone\n3. Créez un mot de passe et acceptez les CGU\n4. Pour l'email, cliquez sur le lien reçu\n5. Ajoutez votre prénom, nom et tranche d'âge"
             ],
             // Connexion
             [
                 'mots' => ['connexion', 'connecter', 'login', 'mot de passe', 'mdp'],
-                'rep'  => "Pour vous connecter à EventPass, utilisez votre adresse Gmail et votre mot de passe. Si vous avez oublié votre mot de passe, contactez le support via **Service client** dans le menu."
+                'rep'  => "Pour vous connecter, utilisez votre email ou votre téléphone avec votre mot de passe. Les comptes email doivent être validés via le lien reçu."
             ],
             // Service client / support
             [

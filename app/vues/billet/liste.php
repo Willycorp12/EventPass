@@ -23,7 +23,7 @@ if (!empty($billets)) {
                 <a href="<?= URL_BASE ?>/billet/scanner" class="btn ep-btn-outline">
                     <i class="fa-solid fa-qrcode"></i> Scanner
                 </a>
-                <a href="<?= URL_BASE ?>/paiement/formulaire" class="btn ep-btn-principal">
+                <a href="<?= URL_BASE ?>/evenement/creer" class="btn ep-btn-principal">
                     <i class="fa-solid fa-plus"></i> Nouvel événement
                 </a>
             </div>
@@ -34,7 +34,7 @@ if (!empty($billets)) {
                 <i class="fa-solid fa-ticket fa-3x mb-3" style="color:var(--ep-bleu-pale)"></i>
                 <h5 style="color:var(--ep-gris)">Aucun billet généré</h5>
                 <p style="color:var(--ep-gris)">Créez votre premier événement pour générer des billets.</p>
-                <a href="<?= URL_BASE ?>/paiement/formulaire" class="btn ep-btn-principal mt-2">
+                <a href="<?= URL_BASE ?>/evenement/creer" class="btn ep-btn-principal mt-2">
                     <i class="fa-solid fa-plus"></i> Créer un événement
                 </a>
             </div>

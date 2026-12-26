@@ -23,7 +23,7 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
                         <h2>2. Données collectées</h2>
                         <p>Nous collectons les informations suivantes :</p>
                         <ul>
-                            <li><strong>Informations d'identification :</strong> nom complet, adresse email Gmail, nom d'utilisateur, numéro de téléphone</li>
+                            <li><strong>Informations d'identification :</strong> prénom, nom, tranche d'âge, adresse email ou numéro de téléphone</li>
                             <li><strong>Données de paiement :</strong> mode de paiement, montant, numéro de transaction (nous ne stockons pas les données bancaires complètes)</li>
                             <li><strong>Données d'événements :</strong> nom, lieu, date, heure, images téléchargées</li>
                             <li><strong>Données de billets :</strong> QR codes générés, statut de scan, nom des invités</li>

@@ -11,7 +11,7 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
                 <h2><i class="fa-solid fa-calendar-star"></i> <?= t('mes_evenements') ?></h2>
                 <p class="ep-page-desc">Gérez tous vos événements.</p>
             </div>
-            <a href="<?= URL_BASE ?>/paiement/formulaire" class="btn ep-btn-principal">
+            <a href="<?= URL_BASE ?>/evenement/creer" class="btn ep-btn-principal">
                 <i class="fa-solid fa-plus"></i> <?= t('creer_evenement') ?>
             </a>
         </div>
@@ -21,7 +21,7 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
                 <i class="fa-solid fa-calendar-xmark fa-3x mb-3" style="color:var(--ep-bleu-pale)"></i>
                 <h5 style="color:var(--ep-gris)">Aucun événement</h5>
                 <p style="color:var(--ep-gris)">Créez votre premier événement pour commencer.</p>
-                <a href="<?= URL_BASE ?>/paiement/formulaire" class="btn ep-btn-principal mt-2">
+                <a href="<?= URL_BASE ?>/evenement/creer" class="btn ep-btn-principal mt-2">
                     <i class="fa-solid fa-plus"></i> Créer un événement
                 </a>
             </div>
@@ -85,7 +85,7 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
                             </div>
 
                             <div class="d-flex gap-2 mt-3 flex-wrap">
-                                <a href="<?= URL_BASE ?>/billet/generer/<?= $evt['id_evenement'] ?>"
+                                <a href="<?= URL_BASE ?>/billet/liste?evenement=<?= $evt['id_evenement'] ?>"
                                     class="btn ep-btn-outline btn-sm flex-fill text-center">
                                     <i class="fa-solid fa-ticket"></i> Billets
                                 </a>

@@ -50,6 +50,7 @@ $carte = [
     'visiteur'     => 'ControleurVisiteur',
     'evenement'    => 'ControleurEvenement',
     'paiement'     => 'ControleurPaiement',
+    'reservation'  => 'ControleurReservation',
     'billet'       => 'ControleurBillet',
     'notification' => 'ControleurNotification',
     'commentaire'  => 'ControleurCommentaire',
