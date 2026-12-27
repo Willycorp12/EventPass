@@ -2,7 +2,6 @@
 $titrePage = t('creer_evenement');
 require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
 
-$nombreBillets   = $_SESSION['nombre_billets'] ?? 1;
 $nomOrganisateur = $_SESSION['utilisateur']['nom'] ?? '';
 ?>
 
@@ -13,7 +12,7 @@ $nomOrganisateur = $_SESSION['utilisateur']['nom'] ?? '';
             <div class="ep-page-entete-info">
                 <span class="ep-section-badge">
                     <i class="fa-solid fa-circle-check" style="color:#16A34A"></i>
-                    Paiement validé — <?= $nombreBillets ?> billet(s) payé(s)
+                    Création gratuite
                 </span>
                 <h2 class="mt-2"><?= t('creer_evenement') ?></h2>
                 <p class="ep-page-desc">Remplissez les informations de votre événement.</p>
@@ -100,9 +99,19 @@ $nomOrganisateur = $_SESSION['utilisateur']['nom'] ?? '';
                                         <i class="fa-solid fa-ticket"></i> Nombre de billets <span class="ep-requis">*</span>
                                     </label>
                                     <input type="number" name="nombre_billets" id="nombre_billets"
-                                        class="ep-input" value="<?= $nombreBillets ?>"
-                                        min="1" readonly style="background:var(--ep-bleu-pale);">
+                                        class="ep-input" value="100" min="1" max="100000" required>
                                 </div>
+                            </div>
+
+                            <div class="ep-champ-groupe mb-4">
+                                <label class="ep-label" for="prix_billet">
+                                    <i class="fa-solid fa-coins"></i> Prix du billet (FCFA)
+                                </label>
+                                <input type="number" name="prix_billet" id="prix_billet"
+                                    class="ep-input" value="0" min="0" max="100000000" required>
+                                <small style="color:var(--ep-gris);margin-top:4px;display:block;">
+                                    Mettez 0 pour créer un événement gratuit.
+                                </small>
                             </div>
                         </div>
 
@@ -126,7 +135,6 @@ $nomOrganisateur = $_SESSION['utilisateur']['nom'] ?? '';
                             </div>
                         </div>
 
-                        <input type="hidden" name="prix_billet" value="<?= PRIX_BILLET ?>">
                         <input type="hidden" name="template" value="standard">
                         <input type="hidden" name="couleur_fond" value="#0066FF">
                         <input type="hidden" name="couleur_texte" value="#FFFFFF">
@@ -134,7 +142,7 @@ $nomOrganisateur = $_SESSION['utilisateur']['nom'] ?? '';
 
                         <button type="submit" class="btn ep-btn-principal ep-btn-lg w-100">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            Créer l'événement et générer les billets
+                            Créer l'événement
                         </button>
 
                     </form>
@@ -148,16 +156,16 @@ $nomOrganisateur = $_SESSION['utilisateur']['nom'] ?? '';
                         <i class="fa-solid fa-receipt"></i> Résumé
                     </h6>
                     <ul class="ep-resume-liste">
-                        <li><span>Billets payés</span><strong><?= $nombreBillets ?></strong></li>
-                        <li><span>Prix unitaire</span><strong><?= number_format(PRIX_BILLET, 0, ',', ' ') ?> FCFA</strong></li>
+                        <li><span>Création</span><strong>Gratuite</strong></li>
+                        <li><span>Billets</span><strong>Après réservation</strong></li>
                         <li class="ep-resume-total">
-                            <span>Total payé</span>
-                            <strong><?= number_format($nombreBillets * PRIX_BILLET, 0, ',', ' ') ?> FCFA</strong>
+                            <span>Capacité</span>
+                            <strong id="resumeCapacite">100</strong>
                         </li>
                     </ul>
                     <div class="ep-info-billet mt-3">
                         <i class="fa-solid fa-circle-info"></i>
-                        Chaque billet aura un QR code unique et sécurisé.
+                        Un QR code unique est créé automatiquement pour chaque billet vendu.
                     </div>
                 </div>
             </div>
@@ -178,6 +186,10 @@ $nomOrganisateur = $_SESSION['utilisateur']['nom'] ?? '';
             reader.readAsDataURL(input.files[0]);
         }
     }
+
+    document.getElementById('nombre_billets')?.addEventListener('input', function() {
+        document.getElementById('resumeCapacite').textContent = this.value || '0';
+    });
 </script>
 
 <?php require_once CHEMIN_RACINE . '/app/vues/disposition/pied_de_page.php'; ?>

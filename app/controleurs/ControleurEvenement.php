@@ -7,6 +7,7 @@
 require_once CHEMIN_RACINE . '/app/modeles/Evenement.php';
 require_once CHEMIN_RACINE . '/app/modeles/Paiement.php';
 require_once CHEMIN_RACINE . '/app/modeles/CreateurEvenement.php';
+require_once CHEMIN_RACINE . '/app/modeles/Personne.php';
 
 class ControleurEvenement
 {
@@ -21,16 +22,11 @@ class ControleurEvenement
     ];
 
     // -------------------------------------------------------
-    // Formulaire de création (accessible après paiement)
+    // Formulaire de création
     // -------------------------------------------------------
     public function creer(): void
     {
         $this->exigerConnexion();
-
-        if (empty($_SESSION['paiement_valide'])) {
-            $_SESSION['message_flash'] = ['type' => 'info', 'texte' => 'Vous devez d\'abord effectuer un paiement pour créer un événement.'];
-            $this->rediriger('paiement/formulaire');
-        }
 
         require_once CHEMIN_RACINE . '/app/vues/evenement/creer.php';
     }
@@ -42,18 +38,11 @@ class ControleurEvenement
     {
         $this->exigerConnexion();
 
-        if (empty($_SESSION['paiement_valide'])) {
-            $this->rediriger('paiement/formulaire');
-        }
-
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->rediriger('evenement/creer');
         }
 
-        if (empty($_SESSION['createur']['id_createur'])) {
-            $_SESSION['message_flash'] = ['type' => 'erreur', 'texte' => 'Session expirée. Veuillez recommencer le paiement.'];
-            $this->rediriger('paiement/formulaire');
-        }
+        $idCreateur = $this->obtenirOuCreerCreateur();
 
         $nomEvenement    = trim($_POST['nom_evenement']    ?? '');
         $nomOrganisateur = trim($_POST['nom_organisateur'] ?? $_SESSION['utilisateur']['nom'] ?? '');
@@ -61,7 +50,7 @@ class ControleurEvenement
         $lieu            = trim($_POST['lieu']             ?? '');
         $dateEvenement   = $_POST['date_evenement']        ?? '';
         $heure           = $_POST['heure']                 ?? '';
-        $prixBillet      = (int)($_POST['prix_unitaire']   ?? $_SESSION['prix_unitaire'] ?? PRIX_BILLET);
+        $prixBillet      = (int)($_POST['prix_billet']     ?? 0);
         $nombreBillets   = (int)($_POST['nombre_billets']  ?? 0);
         $template        = $_POST['template']              ?? $_SESSION['template_billet'] ?? 'standard';
         $couleurFond     = $_POST['couleur_fond']          ?? '#0066FF';
@@ -76,7 +65,7 @@ class ControleurEvenement
             $template = 'standard';
         }
 
-        if (empty($nomEvenement) || empty($nomOrganisateur) || empty($lieu) || empty($dateEvenement) || empty($heure) || $nombreBillets <= 0) {
+        if (empty($nomEvenement) || empty($nomOrganisateur) || empty($lieu) || empty($dateEvenement) || empty($heure) || $nombreBillets <= 0 || $prixBillet < 0) {
             $_SESSION['message_flash'] = ['type' => 'erreur', 'texte' => 'Veuillez remplir tous les champs obligatoires (nom événement, nom organisateur, lieu, date, heure).'];
             $this->rediriger('evenement/creer');
         }
@@ -90,7 +79,6 @@ class ControleurEvenement
             }
         }
 
-        $idCreateur      = $_SESSION['createur']['id_createur'];
         $modeleEvenement = new Evenement();
 
         $idEvenement = $modeleEvenement->creer([
@@ -116,10 +104,8 @@ class ControleurEvenement
 
         $_SESSION['evenement_cree'] = $idEvenement;
         $_SESSION['nombre_billets'] = $nombreBillets;
-        unset($_SESSION['paiement_valide']);
-
-        $_SESSION['message_flash'] = ['type' => 'succes', 'texte' => 'Événement créé avec succès ! Vos billets ont été générés.'];
-        $this->rediriger('billet/generer/' . $idEvenement);
+        $_SESSION['message_flash'] = ['type' => 'succes', 'texte' => 'Événement créé avec succès. Les billets seront générés après chaque réservation.'];
+        $this->rediriger('evenement/detail/' . $idEvenement);
     }
 
     // -------------------------------------------------------
@@ -142,8 +128,6 @@ class ControleurEvenement
     // -------------------------------------------------------
     public function detail(int $idEvenement): void
     {
-        $this->exigerConnexion();
-
         $modeleEvenement = new Evenement();
         $evenement       = $modeleEvenement->obtenirParId($idEvenement);
 
@@ -210,6 +194,29 @@ class ControleurEvenement
         }
 
         return false;
+    }
+
+    private function obtenirOuCreerCreateur(): int
+    {
+        $idPersonne = (int)$_SESSION['utilisateur']['id_personne'];
+        $modeleCreateur = new CreateurEvenement();
+        $createur = $modeleCreateur->obtenirParPersonne($idPersonne);
+
+        if (!$createur) {
+            $idCreateur = $modeleCreateur->creer($idPersonne);
+            if (!$idCreateur) {
+                $_SESSION['message_flash'] = ['type' => 'erreur', 'texte' => 'Impossible de créer le profil organisateur.'];
+                $this->rediriger('evenement/creer');
+            }
+            $modelePersonne = new Personne();
+            $modelePersonne->mettreAJourRole($idPersonne, 'createur');
+            $_SESSION['utilisateur']['role'] = 'createur';
+        } else {
+            $idCreateur = (int)$createur['id_createur'];
+        }
+
+        $_SESSION['createur'] = ['id_createur' => $idCreateur];
+        return $idCreateur;
     }
 
     private function exigerConnexion(): void

@@ -141,7 +141,7 @@ $langue       = $_SESSION['langue'] ?? 'fr';
                     <?php if ($estConnecte): ?>
                         <span class="ep-salutation">
                             <i class="fa-solid fa-circle-user"></i>
-                            <?= htmlspecialchars($_SESSION['utilisateur']['nom_utilisateur']) ?>
+                            <?= htmlspecialchars($_SESSION['utilisateur']['nom_utilisateur'] ?: $_SESSION['utilisateur']['nom']) ?>
                         </span>
                         <a href="<?= URL_BASE ?>/auth/deconnexion" class="btn ep-btn-deconnexion">
                             <i class="fa-solid fa-right-from-bracket"></i> <?= t('deconnexion') ?>

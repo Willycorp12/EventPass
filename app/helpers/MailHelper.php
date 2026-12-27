@@ -162,4 +162,32 @@ class MailHelper {
 
         return self::envoyer($destinataire, $nomDestinataire, $sujet, $contenuHTML);
     }
+
+    public static function envoyerValidationEmail(
+        string $destinataire,
+        string $lienValidation
+    ): bool {
+        $sujet = 'EventPass — Validez votre adresse email';
+        $contenuHTML = '
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head><meta charset="UTF-8"></head>
+        <body style="font-family:Arial,sans-serif;background:#F4F7FF;margin:0;padding:24px;">
+            <div style="max-width:560px;margin:auto;background:#fff;border-radius:16px;padding:32px;">
+                <h1 style="color:#003399;">EventPass</h1>
+                <p>Bonjour,</p>
+                <p>Cliquez sur le bouton ci-dessous pour valider votre adresse email et continuer la création de votre compte.</p>
+                <p style="text-align:center;margin:28px 0;">
+                    <a href="' . htmlspecialchars($lienValidation) . '"
+                       style="background:#0066FF;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">
+                        Valider mon email
+                    </a>
+                </p>
+                <p>Ce lien expire dans une heure. Si vous n’avez pas demandé cette inscription, ignorez cet email.</p>
+            </div>
+        </body>
+        </html>';
+
+        return self::envoyer($destinataire, $destinataire, $sujet, $contenuHTML);
+    }
 }

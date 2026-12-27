@@ -1,6 +1,9 @@
 <?php
 $titrePage = htmlspecialchars($evenement['nom_evenement']);
 require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
+
+$estCreateur = isset($_SESSION['createur']['id_createur'])
+    && (int)$_SESSION['createur']['id_createur'] === (int)$evenement['id_createur'];
 ?>
 
 <section class="ep-section-page">
@@ -8,8 +11,8 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
         <div class="row justify-content-center">
             <div class="col-lg-8">
 
-                <a href="<?= URL_BASE ?>/evenement/liste" class="ep-lien-retour mb-4 d-inline-block">
-                    <i class="fa-solid fa-arrow-left"></i> Mes événements
+                <a href="<?= URL_BASE ?><?= $estCreateur ? '/evenement/liste' : '' ?>" class="ep-lien-retour mb-4 d-inline-block">
+                    <i class="fa-solid fa-arrow-left"></i> <?= $estCreateur ? 'Mes événements' : 'Retour aux événements' ?>
                 </a>
 
                 <div class="ep-carte-formulaire">
@@ -52,25 +55,47 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
                         <div class="col-md-6">
                             <div class="ep-info-item">
                                 <span class="ep-info-label"><i class="fa-solid fa-ticket"></i> Billets</span>
-                                <span class="ep-info-valeur"><?= $evenement['nombre_billets'] ?></span>
+                                <span class="ep-info-valeur"><?= $evenement['nombre_billets'] ?> disponibles</span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="d-flex gap-2 flex-wrap">
-                        <a href="<?= URL_BASE ?>/billet/generer/<?= $evenement['id_evenement'] ?>"
-                            class="btn ep-btn-principal">
-                            <i class="fa-solid fa-ticket"></i> Voir les billets
-                        </a>
-                        <a href="<?= URL_BASE ?>/analytics/index/<?= $evenement['id_evenement'] ?>"
-                            class="btn ep-btn-outline">
-                            <i class="fa-solid fa-chart-bar"></i> Analytics
-                        </a>
-                        <a href="<?= URL_BASE ?>/billet/scanner"
-                            class="btn ep-btn-outline">
-                            <i class="fa-solid fa-qrcode"></i> Scanner
-                        </a>
-                    </div>
+                    <?php if ($estCreateur): ?>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="<?= URL_BASE ?>/billet/liste?evenement=<?= $evenement['id_evenement'] ?>"
+                                class="btn ep-btn-principal">
+                                <i class="fa-solid fa-ticket"></i> Voir les billets vendus
+                            </a>
+                            <a href="<?= URL_BASE ?>/analytics/index/<?= $evenement['id_evenement'] ?>"
+                                class="btn ep-btn-outline">
+                                <i class="fa-solid fa-chart-bar"></i> Analytics
+                            </a>
+                            <a href="<?= URL_BASE ?>/billet/scanner"
+                                class="btn ep-btn-outline">
+                                <i class="fa-solid fa-qrcode"></i> Scanner
+                            </a>
+                        </div>
+                    <?php elseif ($evenement['nombre_billets'] > 0 && $evenement['statut'] === 'actif'): ?>
+                        <div class="ep-carte-resume mt-4">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <h5 class="mb-1">Réservez votre billet</h5>
+                                    <p class="mb-0" style="color:var(--ep-gris)">
+                                        <?= number_format($evenement['prix_billet'], 0, ',', ' ') ?> FCFA par billet
+                                    </p>
+                                </div>
+                                <a href="<?= URL_BASE ?>/reservation/creer/<?= $evenement['id_evenement'] ?>"
+                                    class="btn ep-btn-principal">
+                                    <i class="fa-solid fa-ticket"></i> Réserver maintenant
+                                </a>
+                            </div>
+                        </div>
+                    <?php else: ?>
+                        <div class="ep-info-billet mt-4">
+                            <i class="fa-solid fa-circle-info"></i>
+                            Cet événement n'accepte plus de réservations.
+                        </div>
+                    <?php endif; ?>
                 </div>
 
             </div>

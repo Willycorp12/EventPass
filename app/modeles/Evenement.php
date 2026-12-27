@@ -22,11 +22,11 @@ class Evenement
         $requete = $this->bd->prepare("
             INSERT INTO evenement
                 (id_createur, nom_evenement, description, lieu,
-                 date_evenement, heure, prix_billet, nombre_billets, image,
+                 date_evenement, heure, prix_billet, nombre_billets, billets_vendus, image,
                  template, couleur_fond, couleur_texte, police)
             VALUES
                 (:id_createur, :nom_evenement, :description, :lieu,
-                 :date_evenement, :heure, :prix_billet, :nombre_billets, :image,
+                 :date_evenement, :heure, :prix_billet, :nombre_billets, 0, :image,
                  :template, :couleur_fond, :couleur_texte, :police)
         ");
         $resultat = $requete->execute([
@@ -56,6 +56,21 @@ class Evenement
             JOIN createur_evenement c ON e.id_createur = c.id_createur
             JOIN personne p ON c.id_personne = p.id_personne
             ORDER BY e.date_evenement DESC
+        ")->fetchAll();
+    }
+
+    // Obtenir les événements publiés et disponibles
+    public function obtenirActifs(): array
+    {
+        return $this->bd->query("
+            SELECT e.*, p.nom AS nom_createur
+            FROM evenement e
+            JOIN createur_evenement c ON e.id_createur = c.id_createur
+            JOIN personne p ON c.id_personne = p.id_personne
+            WHERE e.statut = 'actif'
+              AND e.date_evenement >= CURDATE()
+              AND e.nombre_billets > 0
+            ORDER BY e.date_evenement ASC
         ")->fetchAll();
     }
 

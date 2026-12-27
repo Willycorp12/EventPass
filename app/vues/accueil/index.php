@@ -28,7 +28,7 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
 
                 <p class="ep-hero-sous-titre">
                     <strong>EventPass</strong> — <?= t('hero_sous_titre') ?><br>
-                    <?= t('hero_prix') ?> <span class="ep-prix-badge"><?= number_format(PRIX_BILLET, 0, ',', ' ') ?> FCFA</span> <?= t('hero_prix_billet') ?>
+                    Créez un événement gratuitement, choisissez votre prix et générez chaque billet après réservation.
                 </p>
 
                 <div class="ep-hero-actions d-flex flex-wrap gap-3 mt-4">
@@ -40,7 +40,7 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
                             <i class="fa-solid fa-eye"></i> <?= t('hero_visiteur') ?>
                         </a>
                     <?php else: ?>
-                        <a href="<?= URL_BASE ?>/paiement/formulaire" class="btn ep-btn-principal ep-btn-lg">
+                        <a href="<?= URL_BASE ?>/evenement/creer" class="btn ep-btn-principal ep-btn-lg">
                             <i class="fa-solid fa-plus-circle"></i> <?= t('creer_evenement') ?>
                         </a>
                         <a href="<?= URL_BASE ?>/createur/index" class="btn ep-btn-outline ep-btn-lg">
@@ -62,8 +62,8 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
                     </div>
                     <div class="ep-stat-separateur"></div>
                     <div class="ep-stat-item">
-                        <span class="ep-stat-nombre"><?= number_format(PRIX_BILLET, 0, ',', ' ') ?></span>
-                        <span class="ep-stat-label"><?= t('hero_stat_fcfa') ?></span>
+                        <span class="ep-stat-nombre">24/7</span>
+                        <span class="ep-stat-label">Réservation en ligne</span>
                     </div>
                 </div>
             </div>
@@ -124,6 +124,56 @@ require_once CHEMIN_RACINE . '/app/vues/disposition/entete.php';
         <svg viewBox="0 0 1440 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M0,60 C480,100 960,20 1440,60 L1440,100 L0,100 Z" fill="var(--ep-blanc)" />
         </svg>
+    </div>
+</section>
+
+<!-- ======================================================
+     ÉVÉNEMENTS DISPONIBLES
+====================================================== -->
+<section class="ep-section">
+    <div class="container">
+        <div class="ep-section-titre text-center mb-5">
+            <span class="ep-section-badge">Réservez maintenant</span>
+            <h2>Événements disponibles</h2>
+        </div>
+
+        <?php if (!empty($evenements)): ?>
+            <div class="row g-4">
+                <?php foreach ($evenements as $evt): ?>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="ep-carte-evenement">
+                            <?php if (!empty($evt['image'])): ?>
+                                <img src="<?= URL_BASE ?>/<?= htmlspecialchars($evt['image']) ?>"
+                                    alt="<?= htmlspecialchars($evt['nom_evenement']) ?>"
+                                    style="width:100%;height:160px;object-fit:cover;border-radius:var(--ep-rayon) var(--ep-rayon) 0 0;margin:-1.5rem -1.5rem 1rem;width:calc(100% + 3rem);">
+                            <?php endif; ?>
+                            <h5><?= htmlspecialchars($evt['nom_evenement']) ?></h5>
+                            <p style="color:var(--ep-gris)">
+                                <i class="fa-solid fa-calendar"></i>
+                                <?= date('d/m/Y', strtotime($evt['date_evenement'])) ?>
+                                — <?= htmlspecialchars($evt['lieu']) ?>
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <strong style="color:var(--ep-bleu-vif)">
+                                    <?= (int)$evt['prix_billet'] > 0
+                                        ? number_format($evt['prix_billet'], 0, ',', ' ') . ' FCFA'
+                                        : 'Gratuit' ?>
+                                </strong>
+                                <span><?= (int)$evt['nombre_billets'] ?> places</span>
+                            </div>
+                            <a href="<?= URL_BASE ?>/evenement/detail/<?= $evt['id_evenement'] ?>"
+                                class="btn ep-btn-principal w-100 mt-3">
+                                Voir et réserver
+                            </a>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <div class="ep-vide text-center py-5">
+                <p style="color:var(--ep-gris)">Aucun événement disponible pour le moment.</p>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
 

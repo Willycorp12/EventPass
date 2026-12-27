@@ -9,6 +9,7 @@ require_once CHEMIN_RACINE . '/app/modeles/Evenement.php';
 require_once CHEMIN_RACINE . '/app/modeles/Billet.php';
 require_once CHEMIN_RACINE . '/app/modeles/Paiement.php';
 require_once CHEMIN_RACINE . '/app/modeles/MessageSupport.php';
+require_once CHEMIN_RACINE . '/app/modeles/Reservation.php';
 
 class ControleurAdmin
 {
@@ -22,6 +23,7 @@ class ControleurAdmin
         $modeleBillet    = new Billet();
         $modelePaiement  = new Paiement();
         $modeleSupport   = new MessageSupport();
+        $modeleReservation = new Reservation();
 
         $stats = [
             'total_utilisateurs'  => $modelePersonne->compter(),
@@ -31,10 +33,13 @@ class ControleurAdmin
             'total_createurs'     => $modelePersonne->compterParRole('createur'),
             'total_agents'        => $modelePersonne->compterParRole('agent_securite'),
             'messages_ouverts'    => $modeleSupport->compterOuverts(),
+            'total_reservations'  => $modeleReservation->compter(),
+            'total_ventes'        => $modeleReservation->totalVentes(),
         ];
 
         $utilisateurs = $modelePersonne->obtenirTous();
         $evenements   = $modeleEvenement->obtenirTous();
+        $reservations = $modeleReservation->obtenirRecentes(10);
         $resultats    = [];
 
         require_once CHEMIN_RACINE . '/app/vues/admin/tableau_de_bord.php';
@@ -51,6 +56,7 @@ class ControleurAdmin
         $modeleBillet    = new Billet();
         $modelePaiement  = new Paiement();
         $modeleSupport   = new MessageSupport();
+        $modeleReservation = new Reservation();
 
         $stats = [
             'total_utilisateurs'  => $modelePersonne->compter(),
@@ -60,10 +66,13 @@ class ControleurAdmin
             'total_createurs'     => $modelePersonne->compterParRole('createur'),
             'total_agents'        => $modelePersonne->compterParRole('agent_securite'),
             'messages_ouverts'    => $modeleSupport->compterOuverts(),
+            'total_reservations'  => $modeleReservation->compter(),
+            'total_ventes'        => $modeleReservation->totalVentes(),
         ];
 
         $utilisateurs = $modelePersonne->obtenirTous();
         $evenements   = $modeleEvenement->obtenirTous();
+        $reservations = $modeleReservation->obtenirRecentes(10);
         $resultats    = [];
 
         if (!empty($terme)) {
@@ -84,20 +93,32 @@ class ControleurAdmin
         }
 
         $email = trim($_POST['email'] ?? '');
-        if (!estGmail($email)) {
-            $_SESSION['message_flash'] = ['type' => 'erreur', 'texte' => 'Seules les adresses Gmail sont acceptées.'];
+        $telephone = trim($_POST['telephone'] ?? '');
+        $motDePasse = $_POST['mot_de_passe'] ?? '';
+
+        if ($email === '' && $telephone === '') {
+            $_SESSION['message_flash'] = ['type' => 'erreur', 'texte' => 'Email ou téléphone requis.'];
+            $this->rediriger('admin/index');
+        }
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $_SESSION['message_flash'] = ['type' => 'erreur', 'texte' => 'Adresse email invalide.'];
+            $this->rediriger('admin/index');
+        }
+        if (strlen($motDePasse) < 8) {
+            $_SESSION['message_flash'] = ['type' => 'erreur', 'texte' => 'Le mot de passe doit contenir au moins 8 caractères.'];
             $this->rediriger('admin/index');
         }
 
         $modelePersonne = new Personne();
         $idPersonne     = $modelePersonne->creer([
             'nom'             => trim($_POST['nom'] ?? ''),
-            'email'           => $email,
-            'nom_utilisateur' => trim($_POST['nom_utilisateur'] ?? ''),
-            'mot_de_passe'    => password_hash($_POST['mot_de_passe'] ?? 'Pass@1234', PASSWORD_BCRYPT),
-            'telephone'       => trim($_POST['telephone'] ?? ''),
+            'prenom'          => trim($_POST['prenom'] ?? ''),
+            'email'           => $email ?: null,
+            'mot_de_passe'    => password_hash($motDePasse, PASSWORD_BCRYPT),
+            'telephone'       => $telephone ?: null,
             'role'            => $_POST['role'] ?? 'visiteur',
             'cgu_acceptee'    => 1,
+            'email_verifie'   => $email !== '' ? 1 : 0,
         ]);
 
         $_SESSION['message_flash'] = $idPersonne
@@ -118,10 +139,11 @@ class ControleurAdmin
         $modelePersonne = new Personne();
         $resultat       = $modelePersonne->mettreAJour($idPersonne, [
             'nom'             => trim($_POST['nom'] ?? ''),
+            'prenom'          => trim($_POST['prenom'] ?? ''),
             'email'           => trim($_POST['email'] ?? ''),
-            'nom_utilisateur' => trim($_POST['nom_utilisateur'] ?? ''),
             'telephone'       => trim($_POST['telephone'] ?? ''),
             'role'            => $_POST['role'] ?? 'visiteur',
+            'tranche_age'     => $_POST['tranche_age'] ?? null,
         ]);
 
         $_SESSION['message_flash'] = $resultat
